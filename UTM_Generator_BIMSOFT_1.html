@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM Generator — BIMSOFT</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f2ede3;
+  --surface: #fdfaf5;
+  --surface2: #ece6d8;
+  --surface3: #e2daca;
+  --border: rgba(120,90,55,0.15);
+  --border-active: rgba(120,90,55,0.45);
+  --blue: #5c4a2a;
+  --blue-dim: rgba(92,74,42,0.1);
+  --blue-glow: rgba(92,74,42,0.18);
+  --teal: #4a7055;
+  --teal-dim: rgba(74,112,85,0.12);
+  --amber: #a0720a;
+  --amber-dim: rgba(160,114,10,0.13);
+  --red: #8b3a1e;
+  --red-dim: rgba(139,58,30,0.1);
+  --green: #4a7055;
+  --green-dim: rgba(74,112,85,0.14);
+  --purple: #6a5878;
+  --purple-dim: rgba(106,88,120,0.12);
+  --text: #241608;
+  --text-2: #5a4020;
+  --text-3: #9a8060;
+  --mono: 'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'Inter', sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid background — birch bark subtle texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120,90,55,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,90,55,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ── Header ── */
+.header {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.header-left {}
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16px;
+  color: #f2ede3;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.header h1 {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  color: var(--text);
+}
+.header h1 span { color: var(--blue); }
+.header-meta {
+  font-size: 12px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  margin-top: 8px;
+}
+.header-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.header-badge .label { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+.header-badge .version { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--teal); }
+
+/* ── Layout ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Panel ── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.panel-title {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.panel-body { padding: 20px; }
+
+/* ── Field groups ── */
+.field-group {
+  margin-bottom: 6px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.field {
+  position: relative;
+}
+.field-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field-label .param-tag {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 9px 30px 9px 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a8060' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+select:hover { border-color: rgba(120,90,55,0.3); background-color: var(--surface3); }
+select:focus { outline: none; border-color: var(--blue); background-color: var(--surface3); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+.field-hint {
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 4px;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+/* Campaign compound field */
+.compound-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding: 10px 14px 0;
+}
+.compound-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px 14px;
+  margin-bottom: 8px;
+}
+.compound-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.compound-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 16px;
+  margin: 0 -2px;
+  pointer-events: none;
+}
+.compound-preview {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--blue);
+  border: 1px solid var(--blue-dim);
+  letter-spacing: 0.02em;
+}
+.compound-preview .sep { color: var(--text-3); }
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+.divider-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  text-align: center;
+  margin: -18px auto 16px;
+  width: fit-content;
+  background: var(--surface);
+  padding: 0 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Output panel ── */
+.output-panel {
+  position: sticky;
+  top: 24px;
+}
+
+.utm-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.utm-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.utm-row:hover { border-color: var(--border-active); }
+.utm-key {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 8px 10px;
+  min-width: 108px;
+  background: var(--surface2);
+  color: var(--text-3);
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.04em;
+}
+.utm-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 8px 12px;
+  color: var(--text);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  word-break: break-all;
+  transition: color 0.2s;
+}
+.utm-val.highlight { color: var(--blue); }
+
+/* Full string */
+.full-string-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.full-string-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.full-string-value {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--teal);
+  word-break: break-all;
+  line-height: 1.7;
+}
+.full-string-value .key { color: var(--text-3); }
+.full-string-value .val { color: #4a7055; }
+
+/* Copy button */
+.copy-btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--blue);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #f2ede3;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.copy-btn:hover { background: #3e2e14; }
+.copy-btn:active { transform: scale(0.98); }
+.copy-btn.copied { background: var(--green); }
+
+.copy-btn-secondary {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.copy-btn-secondary:hover { background: var(--surface2); border-color: rgba(255,255,255,0.15); }
+
+/* ── Examples strip ── */
+.examples-section {
+  margin-top: 32px;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.example-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  position: relative;
+  overflow: hidden;
+}
+.example-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.example-card:hover {
+  border-color: var(--border-active);
+  background: var(--surface2);
+  transform: translateY(-1px);
+}
+.example-card:active { transform: scale(0.99); }
+.example-card.stop-camp {
+  border-color: rgba(239,68,68,0.3);
+}
+.example-card.stop-camp::before { background: var(--red); }
+.example-card.active { border-color: var(--blue); background: var(--blue-dim); }
+.example-card.active::before { background: var(--blue); }
+
+.ex-scenario {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.ex-stop-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--red-dim);
+  color: var(--red);
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(239,68,68,0.3);
+  display: inline-block;
+  margin-bottom: 5px;
+}
+.ex-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.ex-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface2);
+  color: var(--text-3);
+  border: 1px solid var(--border);
+}
+.ex-tag.prod { background: rgba(92,74,42,0.12); color: #5c4a2a; border-color: rgba(92,74,42,0.3); }
+.ex-tag.country { background: rgba(74,112,85,0.12); color: #4a7055; border-color: rgba(74,112,85,0.3); }
+.ex-tag.stop { background: rgba(139,58,30,0.1); color: #8b3a1e; border-color: rgba(139,58,30,0.3); }
+
+/* ── Rules panel ── */
+.rules-section {
+  margin-top: 8px;
+}
+.rule-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rule-item:last-child { border-bottom: none; }
+.rule-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.rule-body {}
+.rule-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.rule-desc {
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* ── Validation flash ── */
+.validation-error {
+  display: none;
+  background: var(--red-dim);
+  border: 1px solid rgba(239,68,68,0.4);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--red);
+  margin-top: 6px;
+}
+.validation-error.show { display: block; }
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.panel, .example-card {
+  animation: fadeIn 0.3s ease both;
+}
+.panel:nth-child(1) { animation-delay: 0.05s; }
+.panel:nth-child(2) { animation-delay: 0.1s; }
+
+@keyframes pulse-border {
+  0%, 100% { border-color: var(--blue); }
+  50% { border-color: var(--teal); }
+}
+.utm-row.updated {
+  animation: pulse-border 0.6s ease;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .output-panel { position: static; }
+  .examples-grid { grid-template-columns: 1fr 1fr; }
+  .header { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 500px) {
+  .examples-grid { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+  .field-row.cols-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-row">
+        <div class="logo-mark">B</div>
+        <span class="logo-text">BIMSOFT Group</span>
+      </div>
+      <h1>UTM <span>Generator</span></h1>
+      <div class="header-meta">Литва · Эстония · Латвия &nbsp;·&nbsp; ZWCAD · CYPE · ARCHLine · ZW3D · ARES · ActCAD</div>
+    </div>
+    <div class="header-badge">
+      <div class="label">версия системы</div>
+      <div class="version">v2.0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: Form -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:var(--blue)"></div>
+          <span class="panel-title">Параметры кампании</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- utm_source + utm_medium -->
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">
+                utm_source
+                <span class="param-tag" style="background:rgba(92,74,42,0.1);color:#5c4a2a;border:1px solid rgba(92,74,42,0.3)">откуда?</span>
+              </div>
+              <select id="s_source" onchange="build()">
+                <option value="tiktok">tiktok</option>
+                <option value="facebook">facebook</option>
+                <option value="google">google</option>
+                <option value="linkedin">linkedin</option>
+                <option value="email">email</option>
+                <option value="organic">organic</option>
+                <option value="partner">partner</option>
+              </select>
+              <div class="field-hint" id="hint_source">TikTok Ads — платная реклама и Spark Ads</div>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                utm_medium
+                <span class="param-tag" style="background:rgba(106,88,120,0.1);color:#6a5878;border:1px solid rgba(106,88,120,0.3)">как?</span>
+              </div>
+              <select id="s_medium" onchange="build()">
+                <option value="cpc">cpc</option>
+                <option value="spark">spark</option>
+                <option value="leadgen">leadgen</option>
+                <option value="banner">banner</option>
+                <option value="newsletter">newsletter</option>
+                <option value="social">social</option>
+                <option value="retargeting">retargeting</option>
+              </select>
+              <div class="field-hint" id="hint_medium">Платная реклама с оплатой за клик</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="divider-label">utm_campaign = product + country + stage</div>
+
+          <!-- utm_campaign compound -->
+          <div class="compound-wrap">
+            <div class="compound-inner">
+              <div class="field">
+                <div class="field-label">продукт</div>
+                <select id="s_product" onchange="build()">
+                  <option value="zwcad">zwcad</option>
+                  <option value="cype">cype</option>
+                  <option value="archline">archline</option>
+                  <option value="zw3d">zw3d</option>
+                  <option value="ares">ares</option>
+                  <option value="actcad">actcad</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label">страна</div>
+                <select id="s_country" onchange="build()">
+                  <option value="lt">lt</option>
+                  <option value="lv">lv</option>
+                  <option value="ee">ee</option>
+                  <option value="baltic">baltic</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label">этап воронки</div>
+                <select id="s_stage" onchange="build()">
+                  <option value="trial">trial</option>
+                  <option value="demo">demo</option>
+                  <option value="upgrade">upgrade</option>
+                  <option value="renew">renew</option>
+                  <option value="lead">lead</option>
+                </select>
+              </div>
+            </div>
+            <div class="compound-preview">
+              utm_campaign = <span id="prev_product" style="color:#93c5fd">zwcad</span><span class="sep">_</span><span id="prev_country" style="color:#5eead4">lt</span><span class="sep">_</span><span id="prev_stage" style="color:#fcd34d">trial</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- utm_content + utm_term -->
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">
+                utm_content
+                <span class="param-tag" style="background:rgba(74,112,85,0.12);color:#4a7055;border:1px solid rgba(74,112,85,0.35)">кому?</span>
+              </div>
+              <select id="s_content" onchange="build()">
+                <option value="arch">arch</option>
+                <option value="struct">struct</option>
+                <option value="mep">mep</option>
+                <option value="mfg">mfg</option>
+                <option value="smb">smb</option>
+                <option value="edu">edu</option>
+                <option value="retarget">retarget</option>
+              </select>
+              <div class="field-hint" id="hint_content">Архитекторы, проектировщики</div>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                utm_term
+                <span class="param-tag" style="background:rgba(160,114,10,0.12);color:#a0720a;border:1px solid rgba(160,114,10,0.3)">угол?</span>
+              </div>
+              <select id="s_term" onchange="build()">
+                <option value="price">price</option>
+                <option value="bim">bim</option>
+                <option value="speed">speed</option>
+                <option value="compat">compat</option>
+                <option value="roi">roi</option>
+                <option value="ease">ease</option>
+                <option value="local">local</option>
+              </select>
+              <div class="field-hint" id="hint_term">Цена vs конкурент — «AutoCAD стоит €1800»</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- utm_id: version + quarter -->
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">версия креатива</div>
+              <select id="s_version" onchange="build()">
+                <option value="v1">v1 — A-вариант</option>
+                <option value="v2">v2 — B-вариант</option>
+                <option value="v3">v3 — C-вариант</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label">квартал</div>
+              <select id="s_quarter" onchange="build()">
+                <option value="q2-26">q2-26 (апр–июнь 2026)</option>
+                <option value="q3-26">q3-26 (июль–сент 2026)</option>
+                <option value="q4-26">q4-26 (окт–дек 2026)</option>
+                <option value="q1-27">q1-27 (янв–март 2027)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Stop campaign warning -->
+          <div class="validation-error" id="stop_warn">
+            ⛔ СТОП-КАМПАНИЯ: CYPE + Эстония — прецедент 0% квалификации лидов (Facebook Q1 2026). Не запускать без проработки нового ICP.
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Rules -->
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:var(--amber)"></div>
+          <span class="panel-title">Правила системы</span>
+        </div>
+        <div class="rules-section">
+          <div class="rule-item">
+            <div class="rule-icon">⚡</div>
+            <div class="rule-body">
+              <div class="rule-title">Только нижний регистр</div>
+              <div class="rule-desc">Zoho CRM чувствителен к регистру. zwcad ≠ ZWCAD. Одно отклонение = потеря атрибуции.</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">⛔</div>
+            <div class="rule-body">
+              <div class="rule-title">Стоп-правило: 0% квалификации за 14 дней</div>
+              <div class="rule-desc">Кампания паузируется немедленно. Не ждать «ещё неделю». Анализ ICP, перезапуск через 7 дней.</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">🔬</div>
+            <div class="rule-body">
+              <div class="rule-title">A/B тест — один параметр за раз</div>
+              <div class="rule-desc">v1 vs v2 меняет только один параметр (крючок или utm_term). Иначе результат неинтерпретируем.</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">📍</div>
+            <div class="rule-body">
+              <div class="rule-title">Один аккаунт — одна страна</div>
+              <div class="rule-desc">lt → iLotus UAB, ee → Bimsoft OÜ, lv → SIA 3dLotus. Смешение рушит алгоритм TikTok.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Output -->
+    <div class="output-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:var(--teal)"></div>
+          <span class="panel-title">Сформированные UTM</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="utm-block">
+            <div class="utm-row" id="row_source">
+              <div class="utm-key">utm_source</div>
+              <div class="utm-val highlight" id="out_source">tiktok</div>
+            </div>
+            <div class="utm-row" id="row_medium">
+              <div class="utm-key">utm_medium</div>
+              <div class="utm-val highlight" id="out_medium">cpc</div>
+            </div>
+            <div class="utm-row" id="row_campaign">
+              <div class="utm-key">utm_campaign</div>
+              <div class="utm-val highlight" id="out_campaign">zwcad_lt_trial</div>
+            </div>
+            <div class="utm-row" id="row_content">
+              <div class="utm-key">utm_content</div>
+              <div class="utm-val highlight" id="out_content">arch</div>
+            </div>
+            <div class="utm-row" id="row_term">
+              <div class="utm-key">utm_term</div>
+              <div class="utm-val highlight" id="out_term">price</div>
+            </div>
+            <div class="utm-row" id="row_id">
+              <div class="utm-key">utm_id</div>
+              <div class="utm-val highlight" id="out_id">v1_q2-26</div>
+            </div>
+          </div>
+
+          <div class="full-string-wrap">
+            <div class="full-string-label">Полная строка — добавить к URL</div>
+            <div class="full-string-value" id="out_full">
+              <span class="key">?utm_source=</span><span class="val" id="fs_source">tiktok</span>
+              <span class="key">&amp;utm_medium=</span><span class="val" id="fs_medium">cpc</span>
+              <span class="key">&amp;utm_campaign=</span><span class="val" id="fs_campaign">zwcad_lt_trial</span>
+              <span class="key">&amp;utm_content=</span><span class="val" id="fs_content">arch</span>
+              <span class="key">&amp;utm_term=</span><span class="val" id="fs_term">price</span>
+              <span class="key">&amp;utm_id=</span><span class="val" id="fs_id">v1_q2-26</span>
+            </div>
+          </div>
+
+          <button class="copy-btn" id="copyBtn" onclick="copyFull()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="#f2ede3" stroke-width="1.5"/><path d="M3 11V3a1 1 0 011-1h8" stroke="#f2ede3" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Скопировать строку UTM
+          </button>
+          <button class="copy-btn-secondary" onclick="copyParams()">Скопировать как параметры (key=value)</button>
+
+        </div>
+      </div>
+
+      <!-- Context card -->
+      <div class="panel" style="margin-top:12px" id="context_card">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:var(--purple)"></div>
+          <span class="panel-title">Контекст кампании</span>
+        </div>
+        <div class="panel-body" style="padding:14px 16px">
+          <div id="ctx_body" style="font-size:12px;color:var(--text-2);line-height:1.6"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Examples -->
+  <div class="examples-section">
+    <div class="section-title">Быстрые сценарии — нажми чтобы загрузить</div>
+    <div class="examples-grid" id="examples_grid"></div>
+  </div>
+
+</div>
+
+<script>
+const HINTS = {
+  source: {
+    tiktok: "TikTok Ads — платная реклама и Spark Ads",
+    facebook: "Facebook / Instagram Ads",
+    google: "Google Ads (Search + Display)",
+    linkedin: "LinkedIn Campaign Manager",
+    email: "Email-рассылки — Brevo / Zoho Campaigns",
+    organic: "Органический трафик, SEO",
+    partner: "Партнёрские / реферальные ссылки",
+  },
+  medium: {
+    cpc: "Платная реклама с оплатой за клик",
+    spark: "Spark Ads — буст органического поста",
+    leadgen: "Нативная Lead Gen Form (внутри TikTok/FB)",
+    banner: "Медийный баннер / Display",
+    newsletter: "Email-рассылка по базе клиентов",
+    social: "Органический пост в соцсетях",
+    retargeting: "Ретаргетинг / ремаркетинг по пикселю",
+  },
+  content: {
+    arch: "Архитекторы, проектировщики интерьеров",
+    struct: "Конструкторы, инженеры-строители",
+    mep: "MEP-инженеры (механика, электрика, сантехника)",
+    mfg: "Производственные инженеры — ZW3D, ZWCAD",
+    smb: "Малый и средний бизнес, независимые специалисты",
+    edu: "Учебные заведения, студенты",
+    retarget: "Ремаркетинг — были на сайте / скачали триал",
+  },
+  term: {
+    price: "«AutoCAD стоит €1 800/год — есть альтернатива»",
+    bim: "«BIM-мандат с 2025 — как подготовиться за неделю»",
+    speed: "«BIM-расчёт конструкции за 4 минуты»",
+    compat: "«Открывает все ваши AutoCAD DWG-файлы»",
+    roi: "«Клиент сэкономил €8 400 в год»",
+    ease: "«Переход за 1 день — интерфейс как у AutoCAD»",
+    local: "«Поддержка на литовском, русском, эстонском»",
+  },
+};
+
+const CONTEXT = {
+  build(src, med, prod, country, stage, content, term) {
+    const manager = {lt:"Rosana / Saulė (iLotus UAB)", lv:"Evija (SIA 3dLotus)", ee:"Silvija (Bimsoft OÜ)", baltic:"все менеджеры"}[country] || "—";
+    const kpi = {zwcad:"< €25", cype:"< €40", archline:"< €35", zw3d:"< €35", ares:"< €30", actcad:"< €30"}[prod] || "< €35";
+    const stop = prod === "cype" && country === "ee";
+    return `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--surface2);border-radius:6px;padding:10px">
+          <div style="font-size:10px;color:var(--text-3);font-family:var(--mono);margin-bottom:3px">ОТВЕТСТВЕННЫЙ</div>
+          <div style="font-size:11px;color:var(--text);font-weight:500">${manager}</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:10px">
+          <div style="font-size:10px;color:var(--text-3);font-family:var(--mono);margin-bottom:3px">CPL ЦЕЛЬ</div>
+          <div style="font-size:11px;color:var(--teal);font-weight:500">${kpi} за лид</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;padding:10px;grid-column:1/-1">
+          <div style="font-size:10px;color:var(--text-3);font-family:var(--mono);margin-bottom:3px">СТОП-ПРАВИЛО</div>
+          <div style="font-size:11px;color:var(--text)">0% квалификации за <span style="color:var(--amber)">14 дней</span> → пауза кампании</div>
+        </div>
+        ${stop ? `<div style="background:rgba(139,58,30,0.08);border:1px solid rgba(139,58,30,0.3);border-radius:6px;padding:10px;grid-column:1/-1">
+          <div style="font-size:11px;color:var(--red);font-weight:500">⛔ СТОП-КАМПАНИЯ</div>
+          <div style="font-size:10px;color:var(--red);opacity:0.8">CYPE + Эстония = 0% квалификации (Q1 2026)</div>
+        </div>` : ''}
+      </div>
+    `;
+  }
+};
+
+const EXAMPLES = [
+  { label:"TikTok · ZWCAD · Литва · триал архитекторов (A)", src:"tiktok", med:"leadgen", prod:"zwcad", country:"lt", stage:"trial", content:"arch", term:"price", ver:"v1", q:"q2-26", tags:["zwcad","lt","arch","price"], stop:false },
+  { label:"TikTok · ZWCAD · Литва · триал · B угол совместимости", src:"tiktok", med:"leadgen", prod:"zwcad", country:"lt", stage:"trial", content:"arch", term:"compat", ver:"v2", q:"q2-26", tags:["zwcad","lt","compat","A/B"], stop:false },
+  { label:"TikTok · CYPE · Литва · демо конструкторов · BIM", src:"tiktok", med:"cpc", prod:"cype", country:"lt", stage:"demo", content:"struct", term:"bim", ver:"v1", q:"q2-26", tags:["cype","lt","struct","bim"], stop:false },
+  { label:"TikTok · ZWCAD · Эстония · ремаркетинг", src:"tiktok", med:"spark", prod:"zwcad", country:"ee", stage:"trial", content:"retarget", term:"compat", ver:"v2", q:"q2-26", tags:["zwcad","ee","retarget"], stop:false },
+  { label:"Facebook · ZWCAD · Литва · ROI нарратив", src:"facebook", med:"cpc", prod:"zwcad", country:"lt", stage:"trial", content:"arch", term:"roi", ver:"v1", q:"q2-26", tags:["zwcad","lt","roi"], stop:false },
+  { label:"CYPE · Эстония — СТОП (0% квалификации Q1-26)", src:"facebook", med:"cpc", prod:"cype", country:"ee", stage:"demo", content:"struct", term:"bim", ver:"v1", q:"q2-26", tags:["cype","ee","⛔ СТОП"], stop:true },
+  { label:"LinkedIn · ZW3D · Балтия · производство", src:"linkedin", med:"cpc", prod:"zw3d", country:"baltic", stage:"lead", content:"mfg", term:"speed", ver:"v1", q:"q2-26", tags:["zw3d","baltic","mfg"], stop:false },
+  { label:"Email · ARCHLine · Латвия · апгрейд клиентов", src:"email", med:"newsletter", prod:"archline", country:"lv", stage:"upgrade", content:"arch", term:"ease", ver:"v1", q:"q2-26", tags:["archline","lv","upgrade"], stop:false },
+  { label:"Google · ZWCAD · Латвия · триал · цена vs AutoCAD", src:"google", med:"cpc", prod:"zwcad", country:"lv", stage:"trial", content:"arch", term:"price", ver:"v1", q:"q2-26", tags:["zwcad","lv","price"], stop:false },
+];
+
+let activeEx = null;
+
+function renderExamples() {
+  const grid = document.getElementById('examples_grid');
+  grid.innerHTML = EXAMPLES.map((ex, i) => {
+    const tagHtml = ex.tags.map(t => {
+      const cls = t === ex.prod ? 'prod' : (t === ex.country ? 'country' : (t.includes('СТОП') ? 'stop' : ''));
+      return `<span class="ex-tag ${cls}">${t}</span>`;
+    }).join('');
+    return `
+      <div class="example-card ${ex.stop ? 'stop-camp' : ''}" id="ex_${i}" onclick="loadExample(${i})">
+        ${ex.stop ? '<span class="ex-stop-badge">⛔ СТОП-КАМПАНИЯ</span><br>' : ''}
+        <div class="ex-scenario">${ex.label}</div>
+        <div class="ex-tags">${tagHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadExample(i) {
+  const ex = EXAMPLES[i];
+  document.getElementById('s_source').value = ex.src;
+  document.getElementById('s_medium').value = ex.med;
+  document.getElementById('s_product').value = ex.prod;
+  document.getElementById('s_country').value = ex.country;
+  document.getElementById('s_stage').value = ex.stage;
+  document.getElementById('s_content').value = ex.content;
+  document.getElementById('s_term').value = ex.term;
+  document.getElementById('s_version').value = ex.ver;
+  document.getElementById('s_quarter').value = ex.q;
+
+  if (activeEx !== null) document.getElementById(`ex_${activeEx}`)?.classList.remove('active');
+  activeEx = i;
+  document.getElementById(`ex_${i}`).classList.add('active');
+  build();
+}
+
+function flash(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('updated');
+  void el.offsetWidth;
+  el.classList.add('updated');
+  setTimeout(() => el.classList.remove('updated'), 700);
+}
+
+function build() {
+  const src = document.getElementById('s_source').value;
+  const med = document.getElementById('s_medium').value;
+  const prod = document.getElementById('s_product').value;
+  const country = document.getElementById('s_country').value;
+  const stage = document.getElementById('s_stage').value;
+  const content = document.getElementById('s_content').value;
+  const term = document.getElementById('s_term').value;
+  const ver = document.getElementById('s_version').value.split(' ')[0];
+  const q = document.getElementById('s_quarter').value.split(' ')[0];
+
+  const campaign = `${prod}_${country}_${stage}`;
+  const utmId = `${ver}_${q}`;
+
+  // Update preview
+  document.getElementById('prev_product').textContent = prod;
+  document.getElementById('prev_country').textContent = country;
+  document.getElementById('prev_stage').textContent = stage;
+
+  // Update output rows
+  const updates = {
+    source: src, medium: med, campaign, content, term, id: utmId
+  };
+  for (const [key, val] of Object.entries(updates)) {
+    const el = document.getElementById(`out_${key}`);
+    if (el && el.textContent !== val) {
+      el.textContent = val;
+      flash(`row_${key}`);
+    }
+  }
+
+  // Update full string spans
+  document.getElementById('fs_source').textContent = src;
+  document.getElementById('fs_medium').textContent = med;
+  document.getElementById('fs_campaign').textContent = campaign;
+  document.getElementById('fs_content').textContent = content;
+  document.getElementById('fs_term').textContent = term;
+  document.getElementById('fs_id').textContent = utmId;
+
+  // Hints
+  document.getElementById('hint_source').textContent = HINTS.source[src] || '';
+  document.getElementById('hint_medium').textContent = HINTS.medium[med] || '';
+  document.getElementById('hint_content').textContent = HINTS.content[content] || '';
+  document.getElementById('hint_term').textContent = HINTS.term[term] || '';
+
+  // Stop warning
+  const isStop = prod === 'cype' && country === 'ee';
+  document.getElementById('stop_warn').classList.toggle('show', isStop);
+
+  // Context
+  document.getElementById('ctx_body').innerHTML = CONTEXT.build(src, med, prod, country, stage, content, term);
+}
+
+function getFullString() {
+  const src = document.getElementById('out_source').textContent;
+  const med = document.getElementById('out_medium').textContent;
+  const camp = document.getElementById('out_campaign').textContent;
+  const cont = document.getElementById('out_content').textContent;
+  const term = document.getElementById('out_term').textContent;
+  const id = document.getElementById('out_id').textContent;
+  return `?utm_source=${src}&utm_medium=${med}&utm_campaign=${camp}&utm_content=${cont}&utm_term=${term}&utm_id=${id}`;
+}
+
+function copyFull() {
+  navigator.clipboard.writeText(getFullString()).catch(() => {});
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = '✓ Скопировано!';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="#f2ede3" stroke-width="1.5"/><path d="M3 11V3a1 1 0 011-1h8" stroke="#f2ede3" stroke-width="1.5" stroke-linecap="round"/></svg> Скопировать строку UTM';
+    btn.classList.remove('copied');
+  }, 2000);
+}
+
+function copyParams() {
+  const src = document.getElementById('out_source').textContent;
+  const med = document.getElementById('out_medium').textContent;
+  const camp = document.getElementById('out_campaign').textContent;
+  const cont = document.getElementById('out_content').textContent;
+  const term = document.getElementById('out_term').textContent;
+  const id = document.getElementById('out_id').textContent;
+  const text = `utm_source=${src}\nutm_medium=${med}\nutm_campaign=${camp}\nutm_content=${cont}\nutm_term=${term}\nutm_id=${id}`;
+  navigator.clipboard.writeText(text).catch(() => {});
+}
+
+renderExamples();
+build();
+</script>
+</body>
+</html>
